@@ -6,6 +6,8 @@
 
 Line follower robot hardware for **ROBOTEC UPT 2027**. This repository contains the **God of Cheese** KiCad project, its custom libraries, mechanical models, and existing fabrication exports.
 
+![Assembled God of Cheese line follower robot](footprints/robot.png)
+
 The design includes an **ESP32-S3**, a **DRV8833** motor driver, a buck converter, battery connection, slide switch, and motor/sensor connections. Firmware is not included in this repository.
 
 ## PCB
