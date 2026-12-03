@@ -38,7 +38,7 @@ Designed in **KiCad 10.0**. Project-specific libraries use `${KIPRJMOD}` paths s
 | `God_of_cheeseLFR.kicad_pro` | Main project and design settings |
 | `God_of_cheeseLFR.kicad_sch` | Circuit schematic |
 | `God_of_cheeseLFR.kicad_pcb` | Two-layer PCB layout |
-| `*.pretty/` | Custom footprints, including board artwork |
+| `footprints/*.pretty/` | Custom footprints, including board artwork |
 | `symbols/` | Custom symbol libraries recovered from the schematic's embedded symbols |
 | `3dmodels/` | STEP, STL, and SolidWorks mechanical assets |
 | `fp-lib-table`, `sym-lib-table` | Portable project library tables |
