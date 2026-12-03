@@ -8,6 +8,8 @@ Line follower robot hardware for **ROBOTEC UPT 2027**. This repository contains 
 
 ![Assembled God of Cheese line follower robot](footprints/robot.png)
 
+*The robot uses a two-cell (2S) LiPo battery that fits between the motors. The battery is not visible in this photo.*
+
 An **ESP32-S3** reads a **16-channel Pololu QTR reflectance sensor array** and controls the **Pololu N20 motors with carbon brushes** through a **DRV8833 motor driver**. The board includes a buck converter set to a fixed output of **3 V**, a battery connection, a slide switch, and connections for the motors and sensor array. Firmware is not included in this repository.
 
 ## PCB
