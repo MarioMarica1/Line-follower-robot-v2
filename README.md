@@ -1,80 +1,102 @@
-# Line Follower Robot v2 · God of Cheese
+<div align="center">
 
-![KiCad 10](https://img.shields.io/badge/KiCad-10.0-blue)
-![Firmware](https://img.shields.io/badge/ESP32--S3-Arduino-00979D)
-![ROBOTEC UPT 2027](https://img.shields.io/badge/ROBOTEC-UPT%202027-yellow)
+# Line Follower Robot v2
 
-**God of Cheese** is a line follower robot for **ROBOTEC UPT 2027**. This repository includes the [ESP32-S3 firmware](#firmware-and-wi-fi-controls), a [browser simulator](#browser-simulator), and the [KiCad hardware design](#pcb).
+**God of Cheese · ROBOTEC UPT 2027**
 
-![Assembled God of Cheese line follower robot](footprints/robot.png)
+![ESP32-S3](https://img.shields.io/badge/ESP32--S3-N16R8-334155?style=flat-square)
+![Arduino](https://img.shields.io/badge/Arduino-Firmware-00878F?style=flat-square)
+![KiCad](https://img.shields.io/badge/KiCad-10.0-3159A7?style=flat-square)
 
-*The robot uses a two-cell (2S) LiPo battery that fits between the motors. The battery is not visible in this photo.*
+[Simulator](#browser-simulator) · [Firmware](#firmware) · [Hardware](#hardware) · [Schematic PDF](docs/schematic.pdf) · [Validation](docs/validation.md)
 
-An **ESP32-S3** reads a **16-channel Pololu QTR reflectance sensor array** and controls the **Pololu N20 motors with carbon brushes** through a **DRV8833 motor driver**. The board includes a buck converter set to a fixed output of **3 V**, a battery connection, a slide switch, and connections for the motors and sensor array.
+<img src="docs/robot.png" width="760" alt="Assembled God of Cheese robot with red drive wheels, an ESP32-S3 board and a front sensor array">
 
-## Firmware and Wi-Fi controls
+</div>
 
-The [Arduino sketch](God_of_Cheese_LFR/God_of_Cheese_LFR.ino) uses a weighted average of the 16 calibrated sensor readings to locate the line. A PID controller adjusts the speed of each wheel to bring the line back to the center of the array. The robot slows down for curves. If it loses the line, it turns toward the last known direction and can briefly retrace its path.
+**God of Cheese** follows a line using 16 reflectance sensors and two independently driven wheels. The ESP32-S3 runs the steering loop and hosts a Wi-Fi control panel for calibration, live telemetry and PID tuning. A standalone browser simulator lets you try the same controls on a virtual track.
 
-### Upload and calibrate
+## Project files
 
-1. Open `God_of_Cheese_LFR/God_of_Cheese_LFR.ino` in Arduino IDE. Keep [`web_ui.h`](God_of_Cheese_LFR/web_ui.h) in the same folder. It contains the control panel that the ESP32-S3 serves over Wi-Fi.
-2. Select **ESP32S3 Dev Module** with **16 MB flash**, **OPI PSRAM**, **USB CDC On Boot** enabled and a **240 MHz** CPU. Select the board's USB port and upload the sketch.
-3. Connect your phone to `GodOfCheese-LFR` using the password defined by `AP_PASS` in the sketch. Open [192.168.4.1](http://192.168.4.1/) if the control panel does not open automatically.
-4. Select **Calibrare Manuala (4s)** and move the sensor array across the line and background so each sensor sees both surfaces. The robot saves the calibration automatically.
-5. Center the robot over the line and press **START**. Use **STOP / FRANA** to stop. You can adjust speed and PID gains in the panel, then select **Salveaza in Flash** to keep those settings after a restart.
+| Directory | Where to start |
+| --- | --- |
+| [`Firmware/`](Firmware/) | Open the [Arduino sketch](Firmware/God_of_Cheese_LFR/God_of_Cheese_LFR.ino) to inspect the control loop or the [web interface](Firmware/God_of_Cheese_LFR/web_ui.h) to edit the dashboard. |
+| [`Hardware/`](Hardware/) | Open the [KiCad project](Hardware/God_of_cheeseLFR.kicad_pro) to work on the schematic and two-layer PCB. |
+| [`simulator/`](simulator/) | Open [`index.html`](simulator/index.html) locally to run a virtual lap or draw a track. |
+| [`docs/`](docs/) | Browse the [schematic](docs/schematic.pdf), board previews and [design checks](docs/validation.md). |
 
 ## Browser simulator
 
-After cloning or downloading the repository, open [`simulator/index.html`](simulator/index.html) locally in a browser. Choose a track and press **START**. Try the hairpin course at two different corner speeds and compare the paths with **Trasa Heatmap** enabled. You can also draw a track in **Custom Draw Mode**.
+Download or clone the repository, then open `simulator/index.html` in a browser. No server or hardware is required.
 
-The simulator runs independently of the robot. Changes in the simulator do not update the ESP32-S3.
+1. Select **ROBOTEC Competition Circuit** and press **START**.
+2. Leave **Trasa Heatmap** enabled to see the path the robot takes through each turn.
+3. Switch to **90° & Acute Hairpin Stress Test**. Run the same turn at two corner speeds and compare where the robot drifts away from the line.
 
-## PCB
+Use **Custom Draw Mode** to sketch your own course. The simulator runs independently of the physical robot. Enter any changes you want to test on the robot through its Wi-Fi panel.
 
-| Front | Back (mirrored) |
-| :---: | :---: |
-| ![Front copper and silkscreen](docs/pcb-front.svg) | ![Back copper and silkscreen, mirrored](docs/pcb-back.svg) |
+## Firmware
 
-These previews are generated from the committed PCB and show copper, silkscreen, and board outline.
+### How the robot follows the line
 
-## Schematic
+The firmware calibrates each sensor against the track and its background. It then calculates a weighted average of the readings to estimate where the line crosses the sensor array. A centered line gives a steering error of zero.
 
-![God of Cheese schematic with the buck input PWR_FLAG](docs/schematic.png)
+The PID controller converts this error into a speed difference between the wheels. As the error grows or changes rapidly, the controller reduces forward speed for the turn. If the line disappears, the robot searches in the last known direction. Optional backtracking uses recent motor commands to retrace part of the path.
 
-[View or download the schematic PDF](docs/schematic.pdf).
+### Upload to the ESP32-S3
 
-## Open the KiCad project
+Open [`God_of_Cheese_LFR.ino`](Firmware/God_of_Cheese_LFR/God_of_Cheese_LFR.ino) in Arduino IDE with the ESP32 board package installed. Keep [`web_ui.h`](Firmware/God_of_Cheese_LFR/web_ui.h) beside the sketch. The ESP32-S3 serves this page directly to your phone.
 
-1. Clone or download the entire repository.
-2. Install **KiCad 10.0 or newer** with its standard symbol, footprint, and 3D model libraries.
-3. Open [`God_of_cheeseLFR.kicad_pro`](God_of_cheeseLFR.kicad_pro) in the KiCad Project Manager.
-4. Open the schematic or PCB from that project.
-
-Designed in **KiCad 10.0**. Project-specific libraries use `${KIPRJMOD}` paths so the project can be opened from a different computer.
-
-## Repository contents
-
-| Path | Contents |
+| Arduino IDE setting | Value |
 | --- | --- |
-| [`God_of_Cheese_LFR/`](God_of_Cheese_LFR/) | Arduino sketch and embedded Wi-Fi control panel |
-| [`simulator/index.html`](simulator/index.html) | Standalone simulator with built-in tracks and a track editor |
-| `God_of_cheeseLFR.kicad_pro` | Main project and design settings |
-| `God_of_cheeseLFR.kicad_sch` | Circuit schematic |
-| `God_of_cheeseLFR.kicad_pcb` | Two-layer PCB layout |
-| `footprints/*.pretty/` | Custom footprints, including board artwork |
-| `symbols/` | Custom symbol libraries recovered from the schematic's embedded symbols |
-| `3dmodels/` | STEP, STL, and SolidWorks mechanical assets |
-| `fp-lib-table`, `sym-lib-table` | Portable project library tables |
-| `docs/` | PCB previews, schematic PDF, and validation reports |
-| `production/` | Existing Gerber archive, BOM, positions, designators, and IPC netlist |
+| Board | ESP32S3 Dev Module |
+| Flash size | 16 MB |
+| PSRAM | OPI PSRAM |
+| USB CDC On Boot | Enabled |
+| CPU frequency | 240 MHz |
 
-## Hardware design status
+Select the board's USB port and click **Upload**.
 
-See [the validation notes](docs/validation.md) for hardware checks and outstanding findings.
+### Calibrate and drive
 
-The updated schematic includes the input supply `PWR_FLAG` and passes ERC with **0 errors**; 19 connection-grid warnings remain.
+1. Connect your phone to `GodOfCheese-LFR`. The sketch defines the Wi-Fi password in `AP_PASS`. Open [192.168.4.1](http://192.168.4.1/) if the dashboard does not appear automatically.
+2. Select **Calibrare Manuala (4s)**. Move the array across the line so every sensor sees both the line and the background within four seconds. The firmware saves the calibration automatically.
+3. Center the array over the line and press **START**. Press **STOP / FRANA** to stop.
+4. Adjust speed and PID gains in the dashboard. Select **Salveaza in Flash** to keep the settings after a restart.
 
-The files in `production/` and `Gerber/` are preserved exports supplied with the project; they were **not regenerated** for this upload and their correspondence to the current PCB has not been established. Review the current design and regenerate fabrication outputs before ordering boards. Some BOM entries still contain generic values and empty supplier part numbers.
+A short press of the **BOOT** button starts or stops the robot. Hold it for at least 1.5 seconds to toggle Wi-Fi.
 
-Local backups, autosaves, editor history, caches, locks, and per-user KiCad settings are excluded from version control.
+## Hardware
+
+| Subsystem | Components |
+| --- | --- |
+| Controller | ESP32-S3-N16R8 |
+| Line sensing | Pololu QTR-MD-16RC, 16 reflectance channels |
+| Drive | Two Pololu N20 brushed motors and a DRV8833 dual motor driver |
+| Power | 2S LiPo battery mounted between the motors, 3 V buck converter |
+
+### PCB and schematic
+
+| Front | Back · mirrored |
+| :---: | :---: |
+| [![Front copper, silkscreen and board outline](docs/pcb-front.svg)](docs/pcb-front.svg) | [![Back copper, silkscreen and board outline](docs/pcb-back.svg)](docs/pcb-back.svg) |
+
+[![Circuit schematic of the God of Cheese robot](docs/schematic.png)](docs/schematic.pdf)
+
+[Open schematic PDF](docs/schematic.pdf) · [Schematic source](Hardware/God_of_cheeseLFR.kicad_sch) · [PCB source](Hardware/God_of_cheeseLFR.kicad_pcb)
+
+### Open in KiCad
+
+Open [`Hardware/God_of_cheeseLFR.kicad_pro`](Hardware/God_of_cheeseLFR.kicad_pro) in **KiCad 10.0** with the standard libraries installed. Keep the entire `Hardware/` directory together. KiCad resolves the [footprints](Hardware/footprints/), [symbols](Hardware/symbols/) and [3D models](Hardware/3dmodels/) relative to the project using `${KIPRJMOD}`.
+
+### Design checks
+
+| KiCad 10.0.5 report | Errors | Warnings |
+| --- | ---: | ---: |
+| [Schematic · ERC](docs/erc.json) | 0 | 19 |
+| [PCB · DRC](docs/drc.json) | 0 | 106 |
+
+The PCB report lists **0 unconnected items**. See the [validation notes](docs/validation.md) for the warning categories and commands to repeat the checks.
+
+> [!IMPORTANT]
+> The [production files](Hardware/production/) and [Gerber exports](Hardware/Gerber/) are archived outputs. Their correspondence to the current PCB is unverified. Review the warnings, confirm the component values and supplier part numbers, and regenerate the fabrication files before ordering boards.

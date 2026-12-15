@@ -14,5 +14,5 @@
 *.SLDPRT binary
 *.zip binary
 *.pdf binary
-production/** -text
-Gerber/** -text
+Hardware/production/** -text
+Hardware/Gerber/** -text
