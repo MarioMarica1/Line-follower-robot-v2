@@ -98,5 +98,7 @@ Open [`Hardware/God_of_cheeseLFR.kicad_pro`](Hardware/God_of_cheeseLFR.kicad_pro
 
 The PCB report lists **0 unconnected items**. See the [validation notes](docs/validation.md) for the warning categories and commands to repeat the checks.
 
+We chose to leave these warnings unresolved because we judged them unlikely to affect this build. The robot performed exceptionally well on the track, and we saw no issues related to the warnings. In future projects, we’ll review warnings earlier in the design process and document our reasons for leaving any unresolved.
+
 > [!IMPORTANT]
 > The [production files](Hardware/production/) and [Gerber exports](Hardware/Gerber/) are archived outputs. Their correspondence to the current PCB is unverified. Review the warnings, confirm the component values and supplier part numbers, and regenerate the fabrication files before ordering boards.
